@@ -61,3 +61,142 @@
 * Producer与Name Server集群中的其中一个节点（随机选择）建立长连接，定期从Name Server取Topic 路由信息，并向提供Topic服务的Master 建立长连接，且定时向Master发送心跳。Producer完全无 状态，可集群部署。
 
 * Consumer与Name Server集群中的其中一个节点（随机选择）建立长连接，定期从Name Server 取Topic路由信息，并向提供Topic服务的Master、Slave建立长连接，且定时向Master、Slave发送心跳。Consumer既可以从Master订阅消息，也可以从Slave订阅消息，订阅规则由Broker 配置决定。
+
+## RocketMQ 部署步骤
+1. 下载rocketmq-all-4.2.0-bin-release.zip登录rocketetMQ官网，并下载。
+
+2. 在dev04和dev05环境上新建目录/opt/app/rocketmq，并将rocketmq-all-4.2.0-bin-release.zip移动至目录下。解压zip
+      ``` 
+      unzip rocketmq-all-4.2.0-bin-release.zip
+      ```
+3. 新建数据存储和log保存目录
+
+      ``` 
+      mkdir /usr/local/rocketmq/store
+      mkdir /usr/local/rocketmq/store/commitlog
+      mkdir /usr/local/rocketmq/store/consumequeue
+      mkdir /usr/local/rocketmq/store/index
+      mkdir /usr/local/rocketmq/store/abort
+      mkdir /usr/local/rocketmq/store/checkpoint
+
+      mkdir /usr/local/rocketmq/logs
+      ```
+4. 修改配置文件broker-a.properties,broker-b.properties修改brokerName，其他不变
+
+
+```
+#所属集群名字
+brokerClusterName=rocketmq-cluster
+#broker名字，注意此处不同的配置文件填写的不一样
+brokerName=broker-a
+#0 表示 Master，>0 表示 Slave
+brokerId=0
+#nameServer地址，分号分割
+namesrvAddr=rocketmq-nameserver-1:9876;rocketmq-nameserver-2:9876
+#在发送消息时，自动创建服务器不存在的topic，默认创建的队列数
+defaultTopicQueueNums=4
+#是否允许 Broker 自动创建Topic，建议线下开启，线上关闭
+autoCreateTopicEnable=true
+#是否允许 Broker 自动创建订阅组，建议线下开启，线上关闭
+autoCreateSubscriptionGroup=true
+#Broker 对外服务的监听端口
+listenPort=10911
+#删除文件时间点，默认凌晨 4点
+deleteWhen=04
+#文件保留时间，默认 48 小时
+fileReservedTime=120
+#commitLog每个文件的大小默认1G
+mapedFileSizeCommitLog=1073741824
+#ConsumeQueue每个文件默认存30W条，根据业务情况调整
+mapedFileSizeConsumeQueue=300000
+#destroyMapedFileIntervalForcibly=120000
+#redeleteHangedFileInterval=120000
+#检测物理文件磁盘空间
+diskMaxUsedSpaceRatio=88
+#存储路径
+storePathRootDir=/opt/app/rocketmq/store
+#commitLog 存储路径
+storePathCommitLog=/opt/app/rocketmq/store/commitlog
+#消费队列存储路径存储路径
+storePathConsumeQueue=/opt/app/rocketmq/store/consumequeue
+#消息索引存储路径
+storePathIndex=/opt/app/rocketmq/store/index
+#checkpoint 文件存储路径
+storeCheckpoint=/opt/app/rocketmq/store/checkpoint
+#abort 文件存储路径
+abortFile=/opt/app/rocketmq/store/abort
+#限制的消息大小
+maxMessageSize=65536
+#flushCommitLogLeastPages=4
+#flushConsumeQueueLeastPages=2
+#flushCommitLogThoroughInterval=10000
+#flushConsumeQueueThoroughInterval=60000
+#Broker 的角色
+#- ASYNC_MASTER 异步复制Master
+#- SYNC_MASTER 同步双写Master
+#- SLAVE
+brokerRole=ASYNC_MASTER
+#刷盘方式
+#- ASYNC_FLUSH 异步刷盘
+#- SYNC_FLUSH 同步刷盘
+flushDiskType=ASYNC_FLUSH
+#checkTransactionMessageEnable=false
+#发消息线程池数量
+#sendMessageThreadPoolNums=128
+#拉消息线程池数量
+#pullMessageThreadPoolNums=128
+
+```
+
+5. 修改项目xml.cd 到/opt/app/rocketmq/conf 目录下执行语句
+
+```
+cd /opt/app/rocketmq && sed -i 's#${user.home}#/opt/app/rocketmq#g' *.xml
+```
+
+
+6. 修改执行环境配置，cd 到/opt/app/rocketmq/bin目录下修改runbroker.sh
+
+```
+#===========================================================================================
+# 开发环境配置 JVM Configuration
+#===========================================================================================
+JAVA_OPT="${JAVA_OPT} -server -Xms1g -Xmx1g -Xmn512m"
+```
+
+7. 修改执行环境配置，cd 到/opt/app/rocketmq/bin目录下修改runserver.sh
+```
+#===========================================================================================
+# 开发环境配置 JVM Configuration
+#===========================================================================================
+JAVA_OPT="${JAVA_OPT} -server -Xms1g -Xmx1g -Xmn512m -XX:MetaspaceSize=128m -XX:MaxMetaspaceSize=320m"
+```
+
+8.启动NameServer (master1、master2),cd 到/opt/app/rocketmq/bin目录下，分别执行
+```
+
+nohup sh mqnamesrv &
+nohup sh mqbroker -c /opt/app/rocketmq/conf/2m-noslave/broker-a.properties >/dev/null 2>&1 &
+
+```
+
+
+9.搭建RocketMQ Console 
+下载git clone https://github.com/apache/rocketmq-externals
+
+```
+#在rocketmq-externals 目录下编译工程
+mvn clean package -Dmaven.test.skip=true
+
+```
+
+10.修改配置文件application.properties
+修改rocketmq.config.namesrvAddr属性，指向集群地址
+
+```
+server.port=8080 
+rocketmq.config.namesrvAddr=192.168.0.204:9876;192.168.0.205:9876
+rocketmq.config.isVIPChannel=false
+
+```
+
