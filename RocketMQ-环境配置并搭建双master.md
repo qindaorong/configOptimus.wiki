@@ -76,8 +76,6 @@
       mkdir /usr/local/rocketmq/store/commitlog
       mkdir /usr/local/rocketmq/store/consumequeue
       mkdir /usr/local/rocketmq/store/index
-      mkdir /usr/local/rocketmq/store/abort
-      mkdir /usr/local/rocketmq/store/checkpoint
 
       mkdir /usr/local/rocketmq/logs
       ```
