@@ -72,7 +72,7 @@ NETMASK=255.255.255.0
 
 5.修改文件内容，指定文件保存路径，并支持集群部署
 
- - ![image](https://user-images.githubusercontent.com/28891263/29870452-1a889c9e-8dba-11e7-9e7c-bd49c46c6e4d.png)
+ ![image](https://user-images.githubusercontent.com/28891263/29870452-1a889c9e-8dba-11e7-9e7c-bd49c46c6e4d.png)
 
 6.切换到/opt/app/zookeeper-3.4.10/data目录下，新建一个myid的文本文件
 
@@ -82,7 +82,9 @@ NETMASK=255.255.255.0
 
 7.三台机器切换到zookeeper安装目录的bin下，使用命令依次启动服务器上的zookeeper服务。
  - `./zkServer.sh start`
- - ![image](https://user-images.githubusercontent.com/28891263/29870657-4b12cdde-8dbb-11e7-9d8d-050ee51f52db.png)
+
+  ![image](https://user-images.githubusercontent.com/28891263/29870657-4b12cdde-8dbb-11e7-9d8d-050ee51f52db.png)
+
  - `./zkServer.sh status`  
  - 出现上述文字说明zookeeper集群搭建成功 
 
@@ -101,8 +103,8 @@ NETMASK=255.255.255.0
    - `cd /opt/app/kafka_2.11-0.11.0.0/config`
 
 5. 修改配置文件为以下样式
+ ![image](https://user-images.githubusercontent.com/28891263/29903193-25efefe4-8e35-11e7-86f1-b04e053e62fc.png)
 
- - ![image](https://user-images.githubusercontent.com/28891263/29903193-25efefe4-8e35-11e7-86f1-b04e053e62fc.png)
  - broker.id 为当前机器对应的节点，三台机器不可以重复！
  - log.dirs 为log日志存放地址
  - auto.create.topics.enable =true 这行很重要，允许创建新的topic 
@@ -122,7 +124,8 @@ NETMASK=255.255.255.0
 
 - 执行命令 jps
 
--  ![image](https://user-images.githubusercontent.com/28891263/30198278-68992c1e-949f-11e7-8219-f97085c9f98f.png)
+  ![image](https://user-images.githubusercontent.com/28891263/30198278-68992c1e-949f-11e7-8219-f97085c9f98f.png)
+
 
 - 出现上图，说明启动成功。
 
