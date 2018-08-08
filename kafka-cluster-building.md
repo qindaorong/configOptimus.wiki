@@ -27,34 +27,32 @@
 ## 网络相关配置
 1.防火墙设置：
  - 关闭防火墙 
-
-     `systemctl stop firewalld`
+```
+systemctl stop firewalld
+```
  - 打开防火墙 
-
-     `systemctl start firewalld`
-
+```
+systemctl start firewalld
+```
  - 禁止firewall开机启动
-
-      `systemctl disable firewalld`
-
+```
+systemctl disable firewalld
+```
  - 设置firewall开机启动 
-
-     `systemctl enable firewalld`
-
+```
+systemctl enable firewalld
+```
 2. 配置静态IP地址
-* 进入/etc/sysconfig/network-scripts目录，找到该接口的配置文件（ifcfg-enp0s3）。修改以下配置项，如果没有请添加。
-   ```
+ 进入/etc/sysconfig/network-scripts目录，找到该接口的配置文件（ifcfg-enp0s3）。修改以下配置项，如果没有请添加。
+```
 BOOTPROTO="static"
-
 IPADDR=192.168.10.128
-
 NETMASK=255.255.255.0
-
-   ```
+```
 3. 重启网络服务
-   ```
- systemctl restart network.service
-   ```
+```
+systemctl restart network.service
+```
 
 ## ZOOKEEPER环境搭建
 
@@ -72,7 +70,7 @@ NETMASK=255.255.255.0
 
 5.修改文件内容，指定文件保存路径，并支持集群部署
 
- ![image](https://user-images.githubusercontent.com/28891263/29870452-1a889c9e-8dba-11e7-9e7c-bd49c46c6e4d.png)
+![image](https://user-images.githubusercontent.com/28891263/43830141-33f57300-9b33-11e8-9f2c-04d1b1f15d8d.png)
 
 6.切换到/opt/app/zookeeper-3.4.10/data目录下，新建一个myid的文本文件
 
@@ -83,7 +81,8 @@ NETMASK=255.255.255.0
 7.三台机器切换到zookeeper安装目录的bin下，使用命令依次启动服务器上的zookeeper服务。
  - `./zkServer.sh start`
 
-  ![image](https://user-images.githubusercontent.com/28891263/29870657-4b12cdde-8dbb-11e7-9d8d-050ee51f52db.png)
+![image](https://user-images.githubusercontent.com/28891263/43829711-31f02cd6-9b32-11e8-9e6a-ee8495edc201.png)
+
 
  - `./zkServer.sh status`  
  - 出现上述文字说明zookeeper集群搭建成功 
@@ -103,7 +102,8 @@ NETMASK=255.255.255.0
    - `cd /opt/app/kafka_2.11-0.11.0.0/config`
 
 5. 修改配置文件为以下样式
- ![image](https://user-images.githubusercontent.com/28891263/29903193-25efefe4-8e35-11e7-86f1-b04e053e62fc.png)
+![image](https://user-images.githubusercontent.com/28891263/43829811-714f8516-9b32-11e8-947d-9f48b8af52b4.png)
+
 
  - broker.id 为当前机器对应的节点，三台机器不可以重复！
  - log.dirs 为log日志存放地址
@@ -124,8 +124,7 @@ NETMASK=255.255.255.0
 
 - 执行命令 jps
 
-  ![image](https://user-images.githubusercontent.com/28891263/30198278-68992c1e-949f-11e7-8219-f97085c9f98f.png)
-
+![image](https://user-images.githubusercontent.com/28891263/43829711-31f02cd6-9b32-11e8-9e6a-ee8495edc201.png)
 
 - 出现上图，说明启动成功。
 
@@ -136,19 +135,5 @@ NETMASK=255.255.255.0
 | 6101      |   6102    | 6103   |
 
 
-
-## 测试
- 启动已经搭建好的springCloud程序，测试是否搭建成功。
- -  ![image](https://user-images.githubusercontent.com/28891263/29903435-742ab1ac-8e36-11e7-9dfb-4a045c4ccf08.png)
-
- -  依次启动nextTruckingEurekaServer 和 nextTruckingMessageCenter 工程
-
- -  调用nextTruckingMessageCenter 工程中的向kafka集群发送消息接口，出现一下图片说明发送成功。
-
- -  ![image](https://user-images.githubusercontent.com/28891263/29903502-c8882018-8e36-11e7-875a-f7ffec948ac1.png)
-
-
-## 结束语
-以上为在nextTrucking 3台刀片机器上搭建kafka集群过程，请大家查看。
 
 
