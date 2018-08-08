@@ -24,6 +24,38 @@
 
  - ![image](https://user-images.githubusercontent.com/28891263/29870288-58cd08d8-8db9-11e7-8f6b-3c71e0c7a560.png)
 
+## 网络相关配置
+1.防火墙设置：
+ - 关闭防火墙 
+
+     `systemctl stop firewalld`
+ - 打开防火墙 
+
+     `systemctl start firewalld`
+
+ - 禁止firewall开机启动
+
+      `systemctl disable firewalld`
+
+ - 设置firewall开机启动 
+
+     `systemctl enable firewalld`
+
+2. 配置静态IP地址
+* 进入/etc/sysconfig/network-scripts目录，找到该接口的配置文件（ifcfg-enp0s3）。修改以下配置项，如果没有请添加。
+   ```
+BOOTPROTO="static"
+
+IPADDR=192.168.10.128
+
+NETMASK=255.255.255.0
+
+   ```
+3. 重启网络服务
+   ```
+ systemctl restart network.service
+   ```
+
 ## ZOOKEEPER环境搭建
 
 1. 从官网上下载zookeeper-3.4.10.tar.gz 
@@ -74,6 +106,8 @@
  - broker.id 为当前机器对应的节点，三台机器不可以重复！
  - log.dirs 为log日志存放地址
  - auto.create.topics.enable =true 这行很重要，允许创建新的topic 
+ - listeners=PLAINTEXT://本机ip:kafka服务端口
+ - advertised.listeners=PLAINTEXT://本机ip:kafka服务端口
  - zookeeper.connect=devsvc01:2181,devsvc02:2181,devsvc03:2181 为已经配置好的zookeeper集群
 
 6. 依次启动3台机器的kafka服务
