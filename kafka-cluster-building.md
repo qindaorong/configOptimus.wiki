@@ -51,6 +51,7 @@
 7.三台机器切换到zookeeper安装目录的bin下，使用命令依次启动服务器上的zookeeper服务。
  - `./zkServer.sh start`
  - ![image](https://user-images.githubusercontent.com/28891263/29870657-4b12cdde-8dbb-11e7-9d8d-050ee51f52db.png)
+ - `./zkServer.sh status`  
  - 出现上述文字说明zookeeper集群搭建成功 
 
 ## kafka集群搭建
