@@ -71,6 +71,9 @@ systemctl restart network.service
 5.修改文件内容，指定文件保存路径，并支持集群部署
 
 - `主机名, 心跳端口、数据端口`
+- `2181：对cline端提供服务`
+- `3888：选举leader使用`
+- `2888：集群内机器通讯使用（Leader监听此端口）`
 
 ![image](https://user-images.githubusercontent.com/28891263/43830141-33f57300-9b33-11e8-9f2c-04d1b1f15d8d.png)
 
