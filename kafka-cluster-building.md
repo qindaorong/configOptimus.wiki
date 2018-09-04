@@ -70,6 +70,8 @@ systemctl restart network.service
 
 5.修改文件内容，指定文件保存路径，并支持集群部署
 
+- `主机名, 心跳端口、数据端口`
+
 ![image](https://user-images.githubusercontent.com/28891263/43830141-33f57300-9b33-11e8-9f2c-04d1b1f15d8d.png)
 
 6.切换到/opt/app/zookeeper-3.4.10/data目录下，新建一个myid的文本文件
