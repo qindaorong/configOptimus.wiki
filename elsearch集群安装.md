@@ -294,3 +294,37 @@ vm.max_map_count=655360
 sysctl -p
 ``` 
 重启ElasticSearch，成功.
+
+
+# elsearch启动脚本
+```shell
+#!/bin/bash
+# ElasticSearch start or stop script.
+pidPath="/opt/app/elasticsearch-7.4.2/pid"
+if [ $1 == "start" ];then
+arg=$(jps | grep Elasticsearch | awk '{print $1}')
+if [ ! $arg ];then
+echo "[Info] Executing start command."
+cd /opt/app/elasticsearch-7.4.2/
+./bin/elasticsearch -d -p pid
+else
+echo `jps | grep Elasticsearch`
+echo "[Warning] ElasticSearch has started."
+fi
+elif [ $1 == "stop" ];then
+if [ ! -f "$pidPath" ];then
+echo "[Warning] Can not find pid about ES.";
+jps | grep Elasticsearch | awk '{print $1}' > pid;
+#kill 'jps | grep Elasticsearch | awk '{print $1}''
+fi
+if [ -s pid ];then
+echo "[Info] Executintg stop command."
+kill `cat pid`
+else
+echo "[Warning] ElasticSearch dose not start."
+fi
+else
+echo "[Warning] Please make sure the position variable is start or stop."
+fi
+
+```
