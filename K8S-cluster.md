@@ -1,4 +1,4 @@
-## 01 搭建K8s集群[无需科学上网]
+# 01 搭建K8s集群[无需科学上网]
 
 > `官网`：<https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/#installing-kubeadm-kubelet-and-kubectl>
 >
@@ -25,7 +25,7 @@
 > - Certain ports are open on your machines. See here for more details.
 > - Swap disabled. You **MUST** disable swap in order for the kubelet to work properly.
 
-### 1.1 版本统一
+## 1.1 版本统一
 
 ```
 Docker       18.09.0
@@ -45,13 +45,13 @@ k8s.gcr.io/coredns:1.3.1
 calico:v3.9
 ```
 
-### 1.2 准备3台centos
+## 1.2 准备3台centos
 
 大家根据自己的情况来准备centos7的虚拟机。
 
 要保证彼此之间能够ping通，也就是处于同一个网络中，虚拟机的配置要求上面也描述咯。
 
-### 1.3 更新并安装依赖
+## 1.3 更新并安装依赖
 
 > 3台机器都需要执行
 
@@ -60,13 +60,42 @@ yum -y update
 yum install -y conntrack ipvsadm ipset jq sysstat curl iptables libseccomp
 ```
 
-### 1.4 安装Docker
+## 1.4 安装Docker
 
-> 根据之前学习的Docker方式，在每一台机器上都安装好Docker，版本为18.09.0
+> 根据之前学习的Docker方式[Docker第一节课的笔记中也有这块的说明]
+>
+> 在每一台机器上都安装好Docker，版本为18.09.0
+>
+> ```shell
+> 01 安装必要的依赖
+> 	sudo yum install -y yum-utils \
+>  device-mapper-persistent-data \
+>  lvm2
+>  
+>  
+> 02 设置docker仓库
+> 	sudo yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
+> 	
+> 【设置要设置一下阿里云镜像加速器】
+> sudo mkdir -p /etc/docker
+> sudo tee /etc/docker/daemon.json <<-'EOF'
+> {
+> "registry-mirrors": ["这边替换成自己的实际地址"]
+> }
+> EOF
+> sudo systemctl daemon-reload
+> 
+> 
+> 03 安装docker
+> 
+> yum install -y docker-ce-18.09.0 docker-ce-cli-18.09.0 containerd.io
+> 
+> 
+> 04 启动docker
+> 	sudo systemctl start docker && sudo systemctl enable docker
+> ```
 
-`指定安装docker版本`：yum install -y docker-ce-18.09.0 docker-ce-cli-18.09.0 containerd.io 
-
-### 1.5 修改hosts文件
+## 1.5 修改hosts文件
 
 > (1)master
 
@@ -95,7 +124,7 @@ vi /etc/hosts
 
 > (3)使用ping测试一下
 
-### 1.6 系统基础前提配置
+## 1.6 系统基础前提配置
 
 ```shell
 # (1)关闭防火墙
@@ -121,7 +150,7 @@ EOF
 sysctl --system
 ```
 
-### 1.7 Installing kubeadm, kubelet and kubectl
+## 1.7 Installing kubeadm, kubelet and kubectl
 
 > (1)配置yum源
 
@@ -153,27 +182,19 @@ vi /etc/docker/daemon.json
     
 systemctl restart docker
     
-# kubelet
+# kubelet，这边如果发现输出directory not exist，也说明是没问题的，大家继续往下进行即可
 sed -i "s/cgroup-driver=systemd/cgroup-driver=cgroupfs/g" /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
 	
 systemctl enable kubelet && systemctl start kubelet
 ```
 
-### 1.8 proxy/pause/scheduler等国内镜像
+## 1.8 proxy/pause/scheduler等国内镜像
 
 > (1)查看kubeadm使用的镜像
 >
 > kubeadm config images list
 >
-> 可以发现这里都是国外的镜像  docker pull    docker tag    docker rmi
->
-> k8s.gcr.io/kube-apiserver:v1.14.0
-> k8s.gcr.io/kube-controller-manager:v1.14.0
-> k8s.gcr.io/kube-scheduler:v1.14.0
-> k8s.gcr.io/kube-proxy:v1.14.0
-> k8s.gcr.io/pause:3.1
-> k8s.gcr.io/etcd:3.3.10
-> k8s.gcr.io/coredns:1.3.1
+> 可以发现这里都是国外的镜像
 
 ```
 k8s.gcr.io/kube-apiserver:v1.14.0
@@ -187,7 +208,7 @@ k8s.gcr.io/coredns:1.3.1
 
 > (2)解决国外镜像不能访问的问题
 
-- 创建kubeadm.sh脚本，用于拉取镜像/打tag/删除原有镜像       
+- 创建kubeadm.sh脚本，用于拉取镜像/打tag/删除原有镜像
 
 ```shell
 #!/bin/bash
@@ -264,7 +285,7 @@ done
 
 > 运行脚本 sh ./kubeadm-push-aliyun.sh
 
-### 1.9 kube init初始化master
+## 1.9 kube init初始化master
 
 > (1)kube init流程
 
@@ -322,9 +343,7 @@ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-**此时kubectl cluster-info查看一下，输出类似于以下信息说明就连接成功了**
-
-![](D:/work/kubernetes1113/images/15.png)
+**此时kubectl cluster-info查看一下是否成功**
 
 > (4)查看pod验证一下
 >
@@ -336,29 +355,19 @@ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 kubectl get pods -n kube-system
 ```
 
-![](D:/work/kubernetes1113/images/16.png)
-
 > (5)健康检查
 
 ```
 curl -k https://localhost:6443/healthz
 ```
 
-### 1.10 部署calico网络插件
+## 1.10 部署calico网络插件
 
 > 选择网络插件：<https://kubernetes.io/docs/concepts/cluster-administration/addons/>
 >
 > calico网络插件：<https://docs.projectcalico.org/v3.9/getting-started/kubernetes/>
 
 > `calico，同样在master节点上操作`
->
-> > `注意`：calico镜像拉取可能拉取比较慢，可以先手动pull一下
-> >
-> > ```
-> > docker pull calico/pod2daemon-flexvol:v3.9.1
-> > docker pull calico/kube-controllers:v3.9.1
-> > docker pull calico/cni:v3.9.1
-> > ```
 
 ```
 # 在k8s中安装calico
@@ -368,7 +377,7 @@ kubectl apply -f https://docs.projectcalico.org/v3.9/manifests/calico.yaml
 kubectl get pods --all-namespaces -w
 ```
 
-### 1.11 kube join
+## 1.11 kube join
 
 > **记得保存初始化master节点的最后打印信息【注意这边大家要自己的，下面我的只是一个参考】**
 
@@ -390,7 +399,7 @@ worker01-kubeadm-k8s   Ready    <none>   3m6s    v1.14.0
 worker02-kubeadm-k8s   Ready    <none>   2m41s   v1.14.0
 ```
 
-### 1.12 再次体验Pod
+## 1.12 再次体验Pod
 
 > (1)定义pod.yml文件，比如pod_nginx_rs.yaml
 
@@ -445,5 +454,304 @@ kubectl get pods -o wide
 > (5)删除pod
 
 ```
-kubectl delete -f pod_nginx.yaml
+kubectl delete -f pod_nginx_rs.yaml
 ```
+
+# 02 Basic
+
+## 2.1 yaml文件
+
+### 2.1.1 简介
+
+YAML（IPA: /ˈjæməl/）是一个可读性高的语言，参考了XML、C、Python等。
+
+理解：Yet Another Markup Language
+
+后缀：可以是.yml或者是.yaml，更加推荐.yaml，其实用任意后缀都可以，只是阅读性不强
+
+### 2.1.2 基础
+
+- 区分大小写
+- 缩进表示层级关系，相同层级的元素左对齐
+- 缩进只能使用空格，不能使用TAB
+- "#"表示当前行的注释
+- 是JSON文件的超级，两个可以转换
+- ---表示分隔符，可以在一个文件中定义多个结构
+- 使用key: value，其中":"和value之间要有一个英文空格
+
+### 2.1.3 Maps
+
+#### 2.1.3.1 简单
+
+```yaml
+apiVersion: v1
+kind: Pod
+```
+
+> ---表示分隔符，可选。要定义多个结构一定要分隔
+>
+> apiVersion表示key，v1表示value，英文":"后面要有一个空格
+>
+> kind表示key，Pod表示value
+>
+> 也可以这样写apiVersion: "v1"
+>
+> `转换为JSON格式`
+>
+> ```json
+> {
+> "apiVersion": "v1",
+> "kind": "Pod"
+> }
+> ```
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+```
+
+#### 2.1.2.2 复杂
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+```
+
+> metadata表示key，下面的内容表示value，该value中包含两个直接的key：name和labels
+>
+> name表示key，nginx-deployment表示value
+>
+> labels表示key，下面的表示value，这个值又是一个map
+>
+> app表示key，nginx表示value
+>
+> 相同层级的记得使用空间缩进，左对齐
+>
+> `转换为JSON格式`
+>
+> ```json
+> {
+> "apiVersion": "apps/v1",
+> "kind": "Deployment",
+> "metadata": {
+>          "name": "nginx-deployment",
+>          "labels": {
+>                     "app": "nginx"
+>                    }
+>         }
+> }
+> ```
+
+### 2.1.4 Lists
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: myapp-pod
+  labels:
+    app: myapp
+spec:
+  containers:
+  - name: myapp-container01
+    image: busybox:1.28
+  - name: myapp-container02
+    image: busybox:1.28
+```
+
+> containers表示key，下面的表示value，其中value是一个数组
+>
+> 数组中有两个元素，每个元素里面包含name和image
+>
+> image表示key，myapp-container表示value
+>
+> `转换成JSON格式`
+>
+> ```json
+> {
+> "apiVersion": "v1",
+> "kind": "Pod",
+> "metadata": {
+>            "name": "myapp",
+>            "labels": {
+>                        "app": "myapp"
+>                      }
+>          },
+> "spec": {
+>  "containers": [{
+>                  "name": "myapp-container01",
+>                  "image": "busybox:1.28",
+>                 }, 
+>                 {
+>                  "name": "myapp-container02",
+>                  "image": "busybox:1.28",
+>                 }]
+>       }
+> }
+> ```
+
+### 2.1.5 找个k8s的yaml文件
+
+> `官网`：<https://kubernetes.io/docs/reference/>
+
+```yaml
+# yaml格式对于Pod的定义：
+apiVersion: v1          #必写，版本号，比如v1
+kind: Pod               #必写，类型，比如Pod
+metadata:               #必写，元数据
+  name: nginx           #必写，表示pod名称
+  namespace: default    #表示pod名称属于的命名空间
+  labels:
+    app: nginx                  #自定义标签名字
+spec:                           #必写，pod中容器的详细定义
+  containers:                   #必写，pod中容器列表
+  - name: nginx                 #必写，容器名称
+    image: nginx                #必写，容器的镜像名称
+    ports:
+    - containerPort: 80         #表示容器的端口
+```
+
+## 2.2 Container
+
+> `官网`：<https://kubernetes.io/docs/concepts/containers/>
+
+### 2.2.1 Docker世界中
+
+可以通过docker run运行一个容器
+
+或者定义一个yml文件，本机使用docker-compose，多机通过docker swarm创建
+
+### 2.2.2 K8S世界中
+
+同样以一个yaml文件维护，container运行在pod中
+
+## 2.3 Pod
+
+> `官网`：<https://kubernetes.io/docs/concepts/workloads/pods/pod-overview/>
+
+### 2.3.1 What is Pod
+
+```
+A Pod is the basic execution unit of a Kubernetes application
+A Pod encapsulates an application’s container (or, in some cases, multiple containers), storage resources, a unique network IP, and options that govern how the container(s) should run
+```
+
+### 2.3.2 Pod初体验
+
+> (1)创建一个pod的yaml文件，名称为nginx_pod.yaml
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: nginx
+spec:
+  containers:
+  - name: nginx-container
+    image: nginx
+    ports:
+    - containerPort: 80
+```
+
+> (2)根据该nginx_pod.yaml文件创建pod
+
+```
+kubectl apply -f nginx_pod.yaml
+```
+
+> (3)查看pod
+
+01 kubectl get pods
+
+```
+NAME        READY   STATUS    RESTARTS   AGE
+nginx-pod   1/1     Running   0          29s
+```
+
+02 kubectl get pods -o wide
+
+```
+NAME       READY     STATUS   RESTARTS   AGE             IP             NODE   
+nginx-pod   1/1     Running      0       40m       192.168.80.194        w2 
+```
+
+03 kubectl describe pod nginx-pod
+
+```
+Name:               nginx-pod
+Namespace:          default
+Priority:           0
+PriorityClassName:  <none>
+Node:               w2/192.168.0.62
+Start Time:         Sun, 06 Oct 2019 20:45:35 +0000
+Labels:             app=nginx
+Annotations:        cni.projectcalico.org/podIP: 192.168.80.194/32
+                    kubectl.kubernetes.io/last-applied-configuration:
+                      {"apiVersion":"v1","kind":"Pod","metadata":{"annotations":{},"labels":{"app":"nginx"},"name":"nginx-pod","namespace":"default"},"spec":{"c...
+Status:             Running
+IP:                 192.168.80.194
+Containers:
+  nginx-container:
+    Container ID:   docker://eb2fd0b2906f53e9892e22a6fd791c9ac68fb8e5efce3bbf94ec12bae96e1984
+    Image:          nginx
+    Image ID:       docker-pullable:/
+```
+
+> (4)可以发现该pod运行在worker02节点上
+
+于是来到worker02节点，docker ps一下
+
+```
+CONTAINER ID  IMAGE  COMMAND                    CREATED        STATUS   PORTS   NAMES
+eb2fd0b2906f  nginx  "nginx -g 'daemon of…"   6 minutes ago       Up 6 minutes           k8s_nginx-container_nginx-pod_default_3ee0706d-e87a-11e9-a904-5254008afee6_0
+```
+
+不妨进入该容器试试[可以发现只有在worker02上有该容器，因为pod运行在worker02上]：
+
+docker exec -it k8s_nginx-container_nginx-pod_default_3ee0706d-e87a-11e9-a904-5254008afee6_0 bash
+
+```
+root@nginx-pod:/#
+```
+
+> (5)访问nginx容器
+
+```
+curl 192.168.80.194    OK，并且在任何一个集群中的Node上访问都成功
+```
+
+> (6)删除Pod
+
+```
+kubectl delete -f nginx_pod.yaml
+kubectl get pods
+```
+
+### 2.3.3 Storage and Networking
+
+> `官网`：https://kubernetes.io/docs/concepts/workloads/pods/pod-overview/#networking
+
+- Networking
+
+```
+Each Pod is assigned a unique IP address. Every container in a Pod shares the network namespace, including the IP address and network ports. 
+```
+
+> `官网`：https://kubernetes.io/docs/concepts/workloads/pods/pod-overview/#storage
+
+- Storage
+
+```
+A Pod can specify a set of shared storage Volumes. All containers in the Pod can access the shared volumes, allowing those containers to share data. 
+```
+
